@@ -1,0 +1,1 @@
+{"description":"Galaxy website cloner with live preview, code editor and ZIP export. Vercel-ready, zero dependencies.","engines":{"node":">=18"},"name":"website-cloner","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

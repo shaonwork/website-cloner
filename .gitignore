@@ -1,0 +1,5 @@
+previews/
+fixtures/
+node_modules/
+.env*
+.vercel/
