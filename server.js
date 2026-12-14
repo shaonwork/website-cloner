@@ -24,6 +24,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
   '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.md': 'text/markdown',
+  '.webmanifest': 'application/manifest+json',
 };
 
 function sendJSON(res, status, obj) {
@@ -46,6 +47,27 @@ const server = http.createServer((req, res) => {
       catch (e) { return sendJSON(res, 400, { error: 'Invalid request.' }); }
       if (!payload.url || typeof payload.url !== 'string') {
         return sendJSON(res, 400, { error: 'Please enter a website URL.' });
+      }
+      const wantStream =
+        /application\/x-ndjson/.test(req.headers.accept || '') ||
+        u.searchParams.get('stream') === '1';
+      if (wantStream) {
+        res.writeHead(200, {
+          'Content-Type': 'application/x-ndjson; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          'X-Accel-Buffering': 'no',
+        });
+        const send = (obj) => { try { res.write(JSON.stringify(obj) + '\n'); } catch (e) {} };
+        try {
+          const project = await cloneSite(payload.url.trim(), payload.options || {}, {
+            allowPrivate: ALLOW_PRIVATE,
+            onProgress: send,
+          });
+          send({ type: 'result', project });
+        } catch (e) {
+          send({ type: 'error', error: e.message || 'Cloning failed.' });
+        }
+        return res.end();
       }
       try {
         const result = await cloneSite(payload.url.trim(), payload.options || {}, { allowPrivate: ALLOW_PRIVATE });

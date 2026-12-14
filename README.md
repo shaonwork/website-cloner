@@ -1,4 +1,4 @@
-# SiteCloner — Galaxy Website Cloner, Live Preview & Code Export
+# SiteCloner V2 — Website Cloner, Live Preview & Code Export
 
 Paste a public website URL and get the whole site back as an editable project:
 every linked page, stylesheet, script, image and font is downloaded, all paths
@@ -8,6 +8,27 @@ code, and export everything as a ZIP.
 Zero npm dependencies — plain Node.js built-ins only. The same crawler core
 (`lib/cloner.js`) powers both the Vercel serverless function and the local
 server, so behaviour is identical everywhere.
+
+## What's in V2
+
+- **Premium UI** in a gold/olive design system (dark "Galaxy Grove" + light
+  "Snowfall"), command palette (Ctrl/Cmd+K), keyboard shortcuts (`?`).
+- **Real streaming progress** — cloning streams NDJSON events from the
+  crawler: phases, every page/asset with status and bytes, live counters,
+  a scrolling log, and Cancel. (`POST /api/clone?stream=1` with
+  `Accept: application/x-ndjson`; plain JSON still works without it.)
+- **Clone Report** — favicon, redirect chain, crawl time, size-by-type
+  breakdown, detected tech (WordPress/Shopify/Next.js/React/… only when
+  actually present), warnings for failed pages/assets, SEO/meta viewer.
+- **Smarter crawler** — sitemap.xml discovery, external-assets toggle,
+  strip-trackers toggle, per-IP rate limit, SSRF protection always on.
+- **Editor** — syntax highlighting, tabs, line numbers, find-in-file,
+  format, wrap, font size; file explorer search + rename/duplicate/delete,
+  new-file creation.
+- **Preview** — device presets + custom width + zoom, console panel
+  capturing the preview's console/errors, internal-link navigation.
+- **Export/import** — ZIP, single-file HTML (everything inlined), project
+  JSON copy/import, ZIP import (drag & drop).
 
 ## Deploy on Vercel (recommended)
 
