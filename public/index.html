@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
-/* ================= SiteCloner V2 design system =================
+/* ================= SiteCloner V3 design system =================
    Palette (Shaon / ColorHunt): #F4BE38 gold · #EDDA5E pale yellow
    #71951E olive · #587529 deep olive. Everything derives from these. */
 :root{
@@ -624,7 +624,7 @@ html[data-theme="dark"] .ok-note svg{color:#a9c94e}
 </style>
 </head>
 <body class="view-split">
-<div id="bg"><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="grain"></div></div>
+<div id="bg"><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="curtain"></div><div class="curtain c2"></div><div class="dotgrid"></div><canvas id="fireflyCanvas" aria-hidden="true"></canvas><span class="shooting-star"></span><div class="grain"></div></div>
 <style>
 /* detailed clone progress */
 .progress-card{width:min(620px,96vw)}
@@ -649,13 +649,191 @@ html[data-theme="dark"] .p-log .ok b{color:#a9c94e}
 .p-log .phase-line{color:var(--gold);font-weight:700}html[data-theme="light"] .p-log .phase-line{color:var(--deep)}
 .step-list{margin-bottom:18px}
 @media (max-width:640px){.progress-counters{grid-template-columns:repeat(2,1fr)}.p-log{height:118px}}
+
+
+/* ===== V3 animation pack (gold/olive, zero deps) ===== */
+#bg .curtain{position:absolute;width:120vmax;height:60vmax;left:-10vmax;top:-38vmax;border-radius:50%;
+  filter:blur(60px);opacity:.55;will-change:transform;
+  background:
+    radial-gradient(ellipse 45% 60% at 30% 60%,rgba(244,190,56,.20),transparent 70%),
+    radial-gradient(ellipse 40% 55% at 62% 45%,rgba(113,149,30,.26),transparent 70%),
+    radial-gradient(ellipse 35% 50% at 82% 65%,rgba(237,218,94,.14),transparent 70%);
+  animation:curtainDrift 34s var(--ease) infinite alternate}
+#bg .curtain.c2{top:auto;bottom:-42vmax;left:22vmax;opacity:.4;animation-duration:44s;animation-direction:alternate-reverse}
+html[data-theme="light"] #bg .curtain{opacity:.5}
+@keyframes curtainDrift{
+  from{transform:translate(-3vw,-1vh) rotate(-4deg) scale(1)}
+  50%{transform:translate(2vw,2.5vh) rotate(2deg) scale(1.08)}
+  to{transform:translate(5vw,-2vh) rotate(5deg) scale(1.03)}}
+#fireflyCanvas{position:absolute;inset:0;width:100%;height:100%}
+#bg .dotgrid{position:absolute;inset:0;opacity:0;transition:opacity .5s;
+  background-image:radial-gradient(circle,rgba(237,218,94,.34) 1.2px,transparent 1.3px);
+  background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(340px circle at var(--mx,50%) var(--my,40%),#000 0%,transparent 70%);
+  mask-image:radial-gradient(340px circle at var(--mx,50%) var(--my,40%),#000 0%,transparent 70%)}
+html[data-theme="light"] #bg .dotgrid{background-image:radial-gradient(circle,rgba(88,117,41,.35) 1.2px,transparent 1.3px)}
+body.spotlight-on #bg .dotgrid{opacity:1}
+.shooting-star{position:absolute;width:130px;height:2px;border-radius:2px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(237,218,94,.95));
+  filter:drop-shadow(0 0 6px rgba(244,190,56,.8));transform:rotate(-24deg)}
+.shooting-star.go{animation:shoot 1.15s var(--ease) forwards}
+@keyframes shoot{0%{opacity:0;transform:rotate(-24deg) translateX(0)}
+  12%{opacity:1}100%{opacity:0;transform:rotate(-24deg) translateX(-46vw)}}
+h1.display .w{display:inline-block;animation:wordReveal .85s var(--ease) both}
+h1.display .grad .w{background:linear-gradient(100deg,var(--gold),var(--pale) 45%,var(--olive) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes wordReveal{from{opacity:0;transform:translateY(.32em);filter:blur(10px)}
+  to{opacity:1;transform:none;filter:blur(0)}}
+.url-shell{animation:borderShimmer 7s linear infinite,urlGlow 4.5s ease-in-out infinite}
+@keyframes urlGlow{0%,100%{box-shadow:0 10px 34px rgba(0,0,0,.22),0 0 0 rgba(244,190,56,0)}
+  50%{box-shadow:0 14px 42px rgba(0,0,0,.26),0 0 26px rgba(244,190,56,.20)}}
+.url-shell.cloning{animation:borderShimmer 1.1s linear infinite,urlGlow 1.2s ease-in-out infinite;
+  background:linear-gradient(120deg,var(--gold),var(--pale),var(--olive),var(--gold));background-size:220% 220%}
+body.js-anim .reveal{opacity:0;transform:translateY(22px);filter:blur(6px);
+  transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease);
+  transition-delay:var(--reveal-delay,0s)}
+body.js-anim .reveal.revealed{opacity:1;transform:none;filter:blur(0)}
+.bento-card::before,.sample-card::before,.recent-card::before{content:"";position:absolute;inset:0;
+  border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(280px circle at var(--cx,50%) var(--cy,50%),rgba(244,190,56,.16),transparent 65%)}
+.bento-card:hover::before,.sample-card:hover::before,.recent-card:hover::before{opacity:1}
+.sample-card,.recent-card{position:relative;overflow:hidden}
+#cloneBtn{position:relative;overflow:hidden;will-change:transform}
+#cloneBtn .ripple{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 65%);
+  transform:translate(-50%,-50%) scale(0);animation:ripple .65s var(--ease) forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.mini-code::after{content:"▋";color:var(--gold);animation:caretBlink 1.05s steps(1) infinite}
+@keyframes caretBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
+.mini-frame .body i{transform-origin:left;animation:barGrow 4.6s var(--ease) infinite}
+.mini-frame .body i:nth-child(2){animation-delay:.5s}
+.mini-frame .body i:nth-child(3){animation-delay:1s}
+@keyframes barGrow{0%{transform:scaleX(.25)}38%,78%{transform:scaleX(1)}100%{transform:scaleX(.25)}}
+.mini-tree{animation:treePulse 5.2s ease-in-out infinite}
+@keyframes treePulse{0%,100%{opacity:.72}50%{opacity:1}}
+#themeBtn svg{transition:transform .55s var(--ease)}
+#themeBtn.spin svg{transform:rotate(180deg) scale(.82)}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:vtReveal .65s var(--ease)}
+@keyframes vtReveal{from{clip-path:circle(0 at var(--vt-x,92%) var(--vt-y,4%))}
+  to{clip-path:circle(var(--vt-r,150vmax) at var(--vt-x,92%) var(--vt-y,4%))}}
+@media (prefers-reduced-motion:reduce){
+  #bg .curtain,#bg .glow,.shooting-star,h1.display .w,.url-shell,.mini-frame .body i,
+  .mini-tree,.mini-code::after{animation:none!important}
+  body.js-anim .reveal{opacity:1;transform:none;filter:none;transition:none}
+  #bg .dotgrid{display:none}
+}
+
+/* ===== V3: Data + Audit panes ===== */
+#dataPane,#auditPane{display:none;flex:1;min-width:0;min-height:0;overflow-y:auto;padding:26px clamp(16px,4vw,44px) 60px}
+body.view-data #explorer,body.view-data #previewPane,body.view-data #editorPane,
+body.view-audit #explorer,body.view-audit #previewPane,body.view-audit #editorPane{display:none}
+body.view-data #dataPane{display:block}
+body.view-audit #auditPane{display:block}
+.pane-inner{max-width:1080px;margin:0 auto}
+.pane-head{margin-bottom:22px}
+.pane-head h2{font-size:26px;font-weight:900;letter-spacing:-.025em}
+.pane-head h2 .grad{background:linear-gradient(92deg,var(--gold),var(--pale) 55%,#a9c94e);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme="light"] .pane-head h2 .grad{background:linear-gradient(92deg,#b07d10,var(--olive) 70%);
+  -webkit-background-clip:text;background-clip:text}
+.pane-head p{color:var(--muted);margin-top:6px;font-size:14px;max-width:720px;line-height:1.55}
+.data-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:20px 22px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+.data-card>h3{font-size:16px;font-weight:850;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.data-card>h3 svg{width:18px;height:18px;color:var(--gold)}
+html[data-theme="light"] .data-card>h3 svg{color:var(--deep)}
+.data-card .sub{color:var(--muted);font-size:13px;margin:6px 0 14px;line-height:1.55}
+.plat-badge{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  padding:4px 10px;border-radius:99px;background:var(--grad-cta);color:var(--on-cta)}
+.plat-badge.soft{background:var(--inset);color:var(--muted);border:1px solid var(--border)}
+.dl-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.dl-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border-strong);
+  background:var(--panel2);color:var(--text);border-radius:10px;padding:7px 13px;font-size:12.5px;
+  font-weight:700;cursor:pointer;transition:.18s}
+.dl-btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.dl-btn svg{width:14px;height:14px;color:var(--gold)}
+html[data-theme="light"] .dl-btn svg{color:var(--deep)}
+.data-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;margin-top:12px}
+table.data-table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+table.data-table th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding:10px 14px;background:var(--inset);border-bottom:1px solid var(--border)}
+table.data-table td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.45}
+table.data-table tr:last-child td{border-bottom:none}
+table.data-table td.mono{font-family:var(--mono);font-size:12px;word-break:break-all}
+table.data-table a{color:var(--accent);text-decoration:none}
+html[data-theme="light"] table.data-table a{color:var(--deep)}
+.chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.mini-chip{font-size:12px;font-weight:650;padding:5px 11px;border-radius:99px;background:var(--inset);
+  border:1px solid var(--border);color:var(--text)}
+.mini-chip b{color:var(--gold)}html[data-theme="light"] .mini-chip b{color:var(--deep)}
+.err-note{display:flex;gap:10px;align-items:flex-start;background:var(--inset);border:1px solid var(--border);
+  border-radius:14px;padding:13px 15px;font-size:13px;line-height:1.55;color:var(--muted);margin-top:12px}
+.err-note svg{width:17px;height:17px;flex:none;color:var(--gold);margin-top:1px}
+.article-box{background:var(--inset);border:1px solid var(--border);border-radius:14px;padding:16px 18px;
+  font-size:13.5px;line-height:1.7;white-space:pre-wrap;max-height:340px;overflow-y:auto;margin-top:12px}
+.outline-list{margin:10px 0 0 2px;font-size:13px;line-height:1.9;color:var(--muted)}
+.outline-list b{color:var(--text)}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.gallery-item{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--inset);
+  cursor:pointer;transition:.18s;text-align:left;padding:0;color:var(--text)}
+.gallery-item:hover{transform:translateY(-2px);border-color:var(--gold)}
+.gallery-item img{width:100%;height:104px;object-fit:cover;display:block;background:#fff}
+.gallery-item .g-meta{padding:8px 10px;font-size:11.5px;color:var(--muted);line-height:1.45;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:11px;margin-top:12px}
+.swatch-card{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel2);
+  cursor:pointer;text-align:left;padding:0;color:var(--text);transition:.18s}
+.swatch-card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.swatch-card .sw{height:52px}
+.swatch-card .sw-meta{padding:8px 11px;font-size:12px;line-height:1.5}
+.swatch-card .sw-meta b{font-family:var(--mono);font-size:12.5px}
+.swatch-card .sw-meta span{color:var(--muted)}
+.audit-hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.score-ring{width:128px;height:128px;flex:none;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .score-num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.score-ring .score-num b{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.score-ring .score-num span{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.check-row{display:flex;gap:13px;align-items:flex-start;padding:13px 4px;border-bottom:1px solid var(--border)}
+.check-row:last-child{border-bottom:none}
+.check-ic{width:26px;height:26px;border-radius:9px;flex:none;display:grid;place-items:center}
+.check-ic svg{width:15px;height:15px}
+.check-ic.pass{background:rgba(113,149,30,.18);color:#a9c94e}
+html[data-theme="light"] .check-ic.pass{color:var(--deep)}
+.check-ic.warn{background:rgba(244,190,56,.16);color:var(--gold)}
+html[data-theme="light"] .check-ic.warn{color:#8a6208}
+.check-ic.fail{background:rgba(220,90,60,.15);color:#f0a08a}
+html[data-theme="light"] .check-ic.fail{color:#b23c1e}
+.check-row .c-label{font-weight:750;font-size:14px}
+.check-row .c-evidence{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.5;word-break:break-word}
+.check-row .c-weight{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--faint);flex:none;padding-top:4px}
+.compare-banner{display:none;align-items:center;gap:12px;padding:11px 18px;font-size:13px;
+  background:linear-gradient(92deg,rgba(244,190,56,.14),rgba(113,149,30,.12));
+  border-bottom:1px solid var(--border);color:var(--text);flex-wrap:wrap}
+.compare-banner.open{display:flex}
+.compare-banner svg{width:17px;height:17px;color:var(--gold);flex:none}
+.compare-banner .cb-actions{margin-left:auto;display:flex;gap:8px}
+.diff-add{color:#a9c94e}.diff-del{color:#f0a08a}.diff-chg{color:var(--gold)}
+html[data-theme="light"] .diff-add{color:var(--deep)}
+html[data-theme="light"] .diff-del{color:#b23c1e}
+html[data-theme="light"] .diff-chg{color:#8a6208}
+.recent-actions{display:flex;gap:8px}
+.recent-actions .load-btn{flex:1}
+.reclone-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border-strong);
+  background:transparent;color:var(--text);border-radius:11px;padding:9px 13px;font-size:13px;
+  font-weight:700;cursor:pointer;transition:.18s}
+.reclone-btn:hover{border-color:var(--gold)}
+.reclone-btn svg{width:14px;height:14px;color:var(--gold)}
+html[data-theme="light"] .reclone-btn svg{color:var(--deep)}
+@media (max-width:760px){#dataPane,#auditPane{padding:18px 14px 48px}.score-ring{width:104px;height:104px}}
 </style>
 
 <header>
   <div class="logo">
     <span class="logo-mark" id="logoMark" aria-hidden="true"></span>
     <span class="word" id="appName">Site<b>Cloner</b></span>
-    <span class="tag">V2</span>
+    <span class="tag">V3</span>
   </div>
   <div class="spacer"></div>
   <button class="btn" id="paletteBtn" title="Command palette"></button>
@@ -721,9 +899,11 @@ html[data-theme="dark"] .p-log .ok b{color:#a9c94e}
       <button data-view="preview"></button>
       <button data-view="code"></button>
       <button data-view="split" class="active"></button>
+      <button data-view="data"></button>
+      <button data-view="audit"></button>
     </div>
     <button class="btn btn-primary" id="exportBtn" aria-haspopup="menu"></button>
-    <button class="icon-btn" id="wsSettingsBtn" aria-label="Open settings" title="Settings"></button>
+    <button class="icon-btn" id="wsSettingsBtn" aria-label="Open menu" title="Menu"></button>
   </div>
 
   <div class="ws-main">
@@ -809,8 +989,16 @@ html[data-theme="dark"] .p-log .ok b{color:#a9c94e}
       </div>
       <div id="binaryNote"></div>
     </div>
+
+    <div id="dataPane" aria-label="Backend data and extracted content">
+      <div class="pane-inner" id="dataInner"></div>
+    </div>
+    <div id="auditPane" aria-label="SEO and performance audit">
+      <div class="pane-inner" id="auditInner"></div>
+    </div>
   </div>
 
+  <div class="compare-banner" id="compareBanner"></div>
   <div id="statusBar"></div>
 </section>
 
@@ -959,7 +1147,7 @@ html[data-theme="dark"] .p-log .ok b{color:#a9c94e}
 <script>
 'use strict';
 /* ================================================================
-   SiteCloner V2 frontend — single file, zero dependencies.
+   SiteCloner V3 frontend — single file, zero dependencies.
    Rename the app here: change APP_NAME (and the <title> above).
    ================================================================ */
 const APP_NAME = 'SiteCloner';
@@ -1023,6 +1211,12 @@ const P = {
   maximize:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+  gauge:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0Z"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  rss:'<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/>',
+  rocket:'<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2 2 0 0 0-2.9-.1Z"/><path d="m12 15-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2Z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
+  gitCompare:'<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a3 3 0 0 0 3 3h6M18 15V9a3 3 0 0 0-3-3H9"/>',
 };
 const LOGO_SVG =
   '<svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">' +
@@ -1466,6 +1660,41 @@ function resolveLocal(fromFile, ref){
   }
   return parts.join('/');
 }
+function hashContent(s){
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+function projectHashes(p){
+  const out = {};
+  for (const f of p.files) out[f.path] = hashContent(f.encoding + ':' + f.content);
+  return out;
+}
+function computeCompare(prevEntry, nextProject){
+  if (!prevEntry || !prevEntry.project) return null;
+  const prevHashes = prevEntry.hashes || projectHashes(prevEntry.project);
+  const nextHashes = projectHashes(nextProject);
+  const added = [], removed = [], changed = [];
+  for (const path of Object.keys(nextHashes)) {
+    if (!(path in prevHashes)) added.push(path);
+    else if (prevHashes[path] !== nextHashes[path]) changed.push(path);
+  }
+  for (const path of Object.keys(prevHashes)) if (!(path in nextHashes)) removed.push(path);
+  const prevStats = prevEntry.project.stats || computeStats(prevEntry.project.files);
+  const nextStats = computeStats(nextProject.files);
+  return {
+    comparedAt: new Date().toISOString(),
+    previousSavedAt: prevEntry.savedAt || null,
+    added, removed, changed,
+    sizeDelta: nextStats.totalSize - prevStats.totalSize,
+    pageDelta: nextStats.pages - prevStats.pages,
+    assetDelta: nextStats.assets - prevStats.assets,
+  };
+}
 /* ================= PURE-END ================= */
 </script>
 <script>
@@ -1686,7 +1915,7 @@ function saveRecent(p){
   try {
     const entry = { id: Date.now(), title: p.title, projectName: p.projectName, domain: p.domain,
       pages: p.stats.pages, assets: p.stats.assets, totalSize: p.stats.totalSize,
-      savedAt: new Date().toISOString(), project: p };
+      savedAt: new Date().toISOString(), hashes: projectHashes(p), project: p };
     if (JSON.stringify(entry).length > 3.5 * 1024 * 1024) return false;
     let list = loadRecents().filter(r => r.projectName !== p.projectName);
     list.unshift(entry);
@@ -1734,8 +1963,14 @@ function renderRecents(){
         '<span>' + icon(P.archive, 13) + fmtBytes(r.totalSize) + '</span>' +
         '<span>' + icon(P.clock, 13) + escapeHtml(fmtDate(r.savedAt)) + '</span>' +
       '</div>' +
-      '<button class="load-btn">' + icon(P.folder, 14) + 'Open project</button>';
+      '<div class="recent-actions"><button class="load-btn">' + icon(P.folder, 14) + 'Open project</button>' +
+      '<button class="reclone-btn" title="Re-clone and compare with this copy">' + icon(P.refresh, 14) + 'Re-clone</button></div>';
     card.querySelector('.load-btn').addEventListener('click', () => openProject(structuredClone(r.project), false));
+    card.querySelector('.reclone-btn').addEventListener('click', () => {
+      const url = (r.project && r.project.report && r.project.report.finalUrl) || r.domain;
+      $('urlInput').value = url;
+      cloneUrl(url);
+    });
     card.querySelector('.recent-del').addEventListener('click', async () => {
       const ok = await promptDialog({ title: 'Delete recent clone?', okText: 'Delete', danger: true,
         text: '"' + (r.title || r.projectName) + '" will be removed from this browser\'s recent clones. Exported ZIPs are not affected.' });
@@ -1762,7 +1997,7 @@ function renderLandingStatic(){
   $('cloneBtn').innerHTML = 'Clone site ' + icon(P.arrow, 18);
   $('shortcutsBtn').innerHTML = icon(P.keyboard) + 'View keyboard shortcuts';
   $('dragIcon').innerHTML = icon(P.upload, 52);
-  const chips = [[P.eye,'Live Preview'],[P.code,'Code Editor'],[P.archive,'ZIP Export'],[P.shield,'No Sign-up']];
+  const chips = [[P.eye,'Live Preview'],[P.database,'Backend Data'],[P.gauge,'SEO Audit'],[P.archive,'ZIP Export'],[P.shield,'No Sign-up']];
   $('featureChips').innerHTML = chips.map(([p, t]) =>
     '<span class="chip">' + icon(p, 15) + t + '</span>').join('');
   $('bentoGrid').innerHTML =
@@ -1777,9 +2012,13 @@ function renderLandingStatic(){
       '<h3>Whole-site crawl</h3><p>Pages, styles, scripts, images and fonts — paths rewritten for local use.</p>' +
       '<div class="mini-tree"><b>index.html</b><br>├─ css/style.css<br>├─ js/script.js<br>└─ images/hero.svg</div></div>' +
     '<div class="bento-card"><div class="bento-ic">' + icon(P.chart, 20) + '</div>' +
-      '<h3>Clone report</h3><p>Size by type, detected tech, SEO meta, warnings and redirect chain for every clone.</p></div>' +
+      '<h3>Backend data</h3><p>WordPress posts, Shopify catalog, Notion blocks, feeds and structured data — fetched live and downloadable as JSON, CSV or Markdown.</p></div>' +
+    '<div class="bento-card"><div class="bento-ic olive">' + icon(P.gauge, 20) + '</div>' +
+      '<h3>SEO &amp; performance audit</h3><p>A measured checklist with a transparent score — real page weight, alt coverage, heading order and broken assets.</p></div>' +
+    '<div class="bento-card"><div class="bento-ic">' + icon(P.gitCompare, 20) + '</div>' +
+      '<h3>Compare &amp; monitor</h3><p>Re-clone a site and see exactly which files were added, changed or removed since last time.</p></div>' +
     '<div class="bento-card"><div class="bento-ic">' + icon(P.archive, 20) + '</div>' +
-      '<h3>Export anywhere</h3><p>Full ZIP project, one self-contained HTML file, or JSON — and import them back anytime.</p></div>' +
+      '<h3>Export &amp; deploy</h3><p>Full ZIP, single-file HTML, or a deploy-ready package for Netlify, Vercel and GitHub Pages.</p></div>' +
     '<div class="bento-card"><div class="bento-ic olive">' + icon(P.zap, 20) + '</div>' +
       '<h3>Watch it happen</h3><p>Live progress with every page and asset as it downloads — no fake spinners.</p></div>';
   const samples = [
@@ -1802,19 +2041,6 @@ function renderLandingStatic(){
       '<button class="load-btn">' + icon(P.arrow, 14) + 'Load</button>';
     card.querySelector('.load-btn').addEventListener('click', s.action);
     grid.appendChild(card);
-  }
-  // fireflies
-  const bg = $('bg');
-  for (let i = 0; i < 90; i++) {
-    const s = document.createElement('span');
-    s.className = 'firefly';
-    const size = Math.random() * 2.4 + 0.8;
-    s.style.width = s.style.height = size + 'px';
-    s.style.left = Math.random() * 100 + '%';
-    s.style.top = Math.random() * 100 + '%';
-    s.style.animationDelay = (Math.random() * 4) + 's';
-    s.style.animationDuration = (3 + Math.random() * 3.5) + 's';
-    bg.appendChild(s);
   }
 }
 
@@ -1858,6 +2084,8 @@ const PHASES = [
   ['assets', 'Downloading assets'],
   ['rewriting', 'Rewriting paths'],
   ['packaging', 'Building project'],
+  ['intelligence', 'Backend data & content'],
+  ['audit', 'SEO & performance audit'],
 ];
 let progressState = null;
 function progressReset(title){
@@ -1957,6 +2185,10 @@ function handleProgressEvent(ev){
     case 'warning':
       progressLog('! ' + escapeHtml(shortPath(ev.url || '')) + ' — ' + escapeHtml(ev.message || 'warning'), 'warn');
       break;
+    case 'intel':
+      progressLog(escapeHtml(ev.message || 'Intelligence'), 'phase-line');
+      if (ev.message) $('progressCurrent').innerHTML = '<b>' + escapeHtml(ev.message) + '</b>';
+      break;
     case 'sitemap':
       progressLog(ev.found
         ? 'Sitemap found · ' + (ev.urls || 0) + ' URLs'
@@ -1990,6 +2222,7 @@ async function cloneUrl(rawUrl){
   hideErrorBanner();
   cloning = true;
   $('cloneBtn').disabled = true;
+  $('urlShell').classList.add('cloning');
   cloneAbort = new AbortController();
   progressReset(norm.host);
   try {
@@ -2038,7 +2271,18 @@ async function cloneUrl(rawUrl){
     progressComplete();
     await new Promise(r => setTimeout(r, 650));
     progressClose();
-    openProject(normalizeProject(projectData, 'Clone'), true);
+    const normalized = normalizeProject(projectData, 'Clone');
+    const prevEntry = loadRecents().find(r => r.domain === normalized.domain ||
+      r.projectName === normalized.projectName);
+    if (prevEntry) normalized.compare = computeCompare(prevEntry, normalized);
+    openProject(normalized, true);
+    if (normalized.compare) {
+      const c = normalized.compare;
+      const total = c.added.length + c.removed.length + c.changed.length;
+      toast(total === 0 ? 'No changes since the previous clone of this site.'
+        : 'Changes since last clone: +' + c.added.length + ' added, ~' + c.changed.length +
+          ' changed, −' + c.removed.length + ' removed.', 'info');
+    }
     toast('Cloned ' + project.stats.pages + ' page' + (project.stats.pages === 1 ? '' : 's') +
       ' · ' + project.stats.assets + ' assets · ' + fmtBytes(project.stats.totalSize), 'success');
   } catch(e) {
@@ -2054,6 +2298,7 @@ async function cloneUrl(rawUrl){
     cloning = false;
     cloneAbort = null;
     $('cloneBtn').disabled = false;
+    $('urlShell').classList.remove('cloning');
   }
 }
 $('progressCancelBtn').addEventListener('click', () => {
@@ -2137,6 +2382,9 @@ function openProject(p, save){
   renderTabs();
   renderPreview();
   renderStatusBar();
+  renderDataPane();
+  renderAuditPane();
+  renderCompareBanner();
   if (save) {
     if (saveRecent(project)) renderRecents();
     snapshotBaseline(); // dirty = changed since load / last save-to-recent
@@ -2879,13 +3127,14 @@ $('viewSegmented').addEventListener('click', (e) => {
   if (!btn) return;
   document.querySelectorAll('#viewSegmented button').forEach(b =>
     b.classList.toggle('active', b === btn));
-  document.body.className = 'view-' + btn.dataset.view;
-  setTimeout(() => { layoutPreview(); syncEditorScroll(); }, 60);
+  setView(btn.dataset.view);
 });
 function setView(view){
   document.querySelectorAll('#viewSegmented button').forEach(b =>
     b.classList.toggle('active', b.dataset.view === view));
   document.body.className = 'view-' + view;
+  if (view === 'data') renderDataPane();
+  if (view === 'audit') renderAuditPane();
   setTimeout(() => { layoutPreview(); syncEditorScroll(); }, 60);
 }
 </script>
@@ -3007,6 +3256,7 @@ function showExportMenu(x, y){
   showMenu($('exportMenu'), x, y, [
     { icon:'archive', label:'Download ZIP', sub:'full project', action: exportZip },
     { icon:'fileCode', label:'Export single-file HTML', sub:'current page', action: exportSingleFile },
+    { icon:'rocket', label:'Deploy package (ZIP)', sub:'Netlify · Vercel · Pages', action: exportDeployPackage },
     { sep:true },
     { icon:'copy', label:'Copy project JSON', action: copyProjectJson },
     { icon:'upload', label:'Import ZIP or JSON…', action: () => $('importFileInput').click() },
@@ -3109,6 +3359,7 @@ function renderReport(){
       metaRows.map(([k, v]) => '<tr><td>' + k + '</td><td>' +
         (v ? escapeHtml(v) : dash) + '</td></tr>').join('') +
     '</table></div>' +
+    compareReportHtml() +
     '<div class="report-sec"><h4>Discovery</h4><table class="meta-table">' +
       '<tr><td>Sitemap</td><td>' + (r.sitemap && r.sitemap.found
         ? 'Found · ' + (r.sitemap.urls || 0) + ' URLs' : 'Not found') + '</td></tr>' +
@@ -3155,6 +3406,9 @@ function paletteActions(){
       { icon:'archive', label:'Download ZIP', sub:'export', run: exportZip },
       { icon:'fileCode', label:'Export single-file HTML', sub:'export', run: exportSingleFile },
       { icon:'chart', label:'Open clone report', sub:'action', run: renderReport },
+      { icon:'database', label:'Open Data tab', sub:'action', run: () => setView('data') },
+      { icon:'gauge', label:'Open Audit tab', sub:'action', run: () => setView('audit') },
+      { icon:'rocket', label:'Download deploy package', sub:'export', run: exportDeployPackage },
       { icon:'copy', label:'Copy project JSON', sub:'export', run: copyProjectJson },
       { icon:'terminal', label:'Toggle console panel', sub:'action', run: () => $('consoleBtn').click() },
       { icon:'file', label:'New file', sub:'action', run: newFile },
@@ -3263,10 +3517,678 @@ document.addEventListener('keydown', (e) => {
   if (e.key === '?') { e.preventDefault(); openModal('shortcutsModal'); }
 });
 
+
+/* ================= V3: Data, Audit, Compare, Deploy ================= */
+function dlText(filename, text, type){
+  downloadBlob(new Blob([text], { type: type || 'text/plain;charset=utf-8' }), filename);
+  toast('Downloaded ' + filename, 'success');
+}
+function csvCell(v){
+  const s = v == null ? '' : String(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function toCsv(rows, cols){
+  return [cols.join(',')].concat(rows.map(r => cols.map(c => csvCell(r[c])).join(','))).join('\n') + '\n';
+}
+function dlBtn(label, fn){
+  const b = document.createElement('button');
+  b.className = 'dl-btn';
+  b.innerHTML = icon(P.download, 14) + escapeHtml(label);
+  b.addEventListener('click', fn);
+  return b;
+}
+function dataCard(titleHtml, sub){
+  const card = document.createElement('section');
+  card.className = 'data-card';
+  card.innerHTML = '<h3>' + titleHtml + '</h3>' + (sub ? '<p class="sub">' + sub + '</p>' : '');
+  return card;
+}
+function tableHtml(headers, rows){
+  if (!rows.length) return '<p class="sub" style="margin-top:12px">Nothing found.</p>';
+  return '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+    headers.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.join('') + '</tbody></table></div>';
+}
+function errNote(msg){
+  return '<div class="err-note">' + icon(P.alert, 17) + '<div>' + escapeHtml(msg) + '</div></div>';
+}
+function chipRow(items){
+  return items.length ? '<div class="chip-row">' + items.join('') + '</div>' : '';
+}
+
+function renderDataPane(){
+  const wrap = $('dataInner');
+  if (!project) { wrap.innerHTML = ''; return; }
+  const intel = project.intelligence;
+  let html = '<div class="pane-head"><h2>Backend <span class="grad">data</span> &amp; content</h2>' +
+    '<p>What this site publishes about itself — platform APIs, structured data, feeds, ' +
+    'extracted article text, contacts and design tokens. Everything here was really fetched ' +
+    'or measured during the clone; nothing is invented.</p></div>';
+  if (!intel) {
+    html += '<section class="data-card"><h3>' + icon(P.database, 18) + 'No intelligence data</h3>' +
+      '<p class="sub">This project came from a demo or an import, so no platform data was fetched. ' +
+      'Clone the site by URL to populate this tab.</p></section>';
+    wrap.innerHTML = html;
+    return;
+  }
+  wrap.innerHTML = html;
+  const pf = intel.platforms || {};
+
+  /* ---- WordPress ---- */
+  if (pf.wordpress) {
+    const wp = pf.wordpress;
+    const card = dataCard(icon(P.database, 18) + 'WordPress <span class="plat-badge">REST API</span>',
+      escapeHtml((wp.site && wp.site.name) || project.domain) +
+      (wp.site && wp.site.description ? ' — ' + escapeHtml(wp.site.description) : ''));
+    let body = '';
+    if (wp.error) body += errNote(wp.error);
+    const counts = wp.counts || {};
+    body += chipRow([
+      '<span class="mini-chip"><b>' + (counts.posts ?? (wp.posts || []).length) + '</b> posts fetched</span>',
+      '<span class="mini-chip"><b>' + (counts.pages ?? (wp.pages || []).length) + '</b> pages fetched</span>',
+      '<span class="mini-chip"><b>' + (counts.categories ?? (wp.categories || []).length) + '</b> categories</span>',
+      counts.media != null ? '<span class="mini-chip"><b>' + counts.media + (counts.mediaCapped ? '+' : '') + '</b> media items</span>' : '',
+      ...(wp.themes || []).map(t => '<span class="mini-chip">theme · <b>' + escapeHtml(t) + '</b></span>'),
+      ...(wp.plugins || []).map(t => '<span class="mini-chip">plugin · <b>' + escapeHtml(t) + '</b></span>'),
+    ].filter(Boolean));
+    if ((wp.posts || []).length) {
+      body += '<h4 style="margin:18px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Posts</h4>' +
+        tableHtml(['Title', 'Date', 'Slug'], wp.posts.slice(0, 30).map(p =>
+          '<tr><td>' + (p.link ? '<a href="' + escapeHtml(p.link) + '" target="_blank" rel="noopener">' + escapeHtml(p.title || '(untitled)') + '</a>' : escapeHtml(p.title || '(untitled)')) +
+          (p.excerpt ? '<div style="color:var(--muted);font-size:12px;margin-top:3px">' + escapeHtml(p.excerpt.slice(0, 160)) + '</div>' : '') +
+          '</td><td class="mono">' + escapeHtml((p.date || '').slice(0, 10)) + '</td><td class="mono">' + escapeHtml(p.slug || '') + '</td></tr>'));
+    }
+    if ((wp.pages || []).length) {
+      body += '<h4 style="margin:18px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Pages</h4>' +
+        tableHtml(['Title', 'Slug'], wp.pages.slice(0, 30).map(p =>
+          '<tr><td>' + escapeHtml(p.title || '(untitled)') + '</td><td class="mono">' + escapeHtml(p.slug || '') + '</td></tr>'));
+    }
+    if ((wp.categories || []).length) {
+      body += chipRow(wp.categories.map(c =>
+        '<span class="mini-chip">' + escapeHtml(c.name) + ' · <b>' + (c.count ?? 0) + '</b></span>'));
+    }
+    card.insertAdjacentHTML('beforeend', body);
+    const row = document.createElement('div'); row.className = 'dl-row';
+    row.append(
+      dlBtn('WordPress JSON', () => dlText(project.domain + '-wordpress.json', JSON.stringify(wp, null, 2), 'application/json')),
+      dlBtn('Posts CSV', () => dlText(project.domain + '-posts.csv', toCsv(wp.posts || [], ['title', 'slug', 'date', 'link', 'excerpt']), 'text/csv')),
+      dlBtn('Posts Markdown', () => dlText(project.domain + '-posts.md',
+        '# ' + ((wp.site && wp.site.name) || project.domain) + ' — posts\n\n' +
+        (wp.posts || []).map(p => '## ' + (p.title || '(untitled)') + '\n\n' + (p.date || '') + ' · ' + (p.link || '') + '\n\n' + (p.excerpt || '') + '\n').join('\n'), 'text/markdown')),
+    );
+    card.appendChild(row);
+    wrap.appendChild(card);
+  }
+
+  /* ---- Shopify ---- */
+  if (pf.shopify) {
+    const sh = pf.shopify;
+    const card = dataCard(icon(P.database, 18) + 'Shopify <span class="plat-badge">Catalog</span>',
+      'Public product catalog from /products.json — titles, prices and variants as the store publishes them.');
+    let body = '';
+    if (sh.error) body += errNote(sh.error);
+    body += chipRow([
+      '<span class="mini-chip"><b>' + (sh.products || []).length + '</b> products</span>',
+      '<span class="mini-chip"><b>' + (sh.collections || []).length + '</b> collections</span>',
+    ]);
+    if ((sh.products || []).length) {
+      body += tableHtml(['Product', 'Price', 'Variants', 'Images'], sh.products.slice(0, 40).map(p =>
+        '<tr><td>' + (p.url ? '<a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener">' + escapeHtml(p.title || '') + '</a>' : escapeHtml(p.title || '')) +
+        '</td><td class="mono">' + (p.priceMin != null
+          ? escapeHtml(String(p.priceMin)) + (p.priceMax != null && p.priceMax !== p.priceMin ? ' – ' + escapeHtml(String(p.priceMax)) : '')
+          : '—') + '</td><td>' + (p.variants ?? 0) + '</td><td>' + (p.images ?? 0) + '</td></tr>'));
+    }
+    if ((sh.collections || []).length) {
+      body += chipRow(sh.collections.map(c =>
+        '<span class="mini-chip">' + escapeHtml(c.title) + (c.productsCount != null ? ' · <b>' + c.productsCount + '</b>' : '') + '</span>'));
+    }
+    card.insertAdjacentHTML('beforeend', body);
+    const row = document.createElement('div'); row.className = 'dl-row';
+    row.append(
+      dlBtn('Shopify JSON', () => dlText(project.domain + '-shopify.json', JSON.stringify(sh, null, 2), 'application/json')),
+      dlBtn('Products CSV', () => dlText(project.domain + '-products.csv',
+        toCsv(sh.products || [], ['title', 'handle', 'priceMin', 'priceMax', 'variants', 'images', 'url']), 'text/csv')),
+    );
+    card.appendChild(row);
+    wrap.appendChild(card);
+  }
+
+  /* ---- Notion ---- */
+  if (pf.notion) {
+    const nt = pf.notion;
+    const card = dataCard(icon(P.book, 18) + 'Notion <span class="plat-badge">Public page</span>',
+      'Best-effort extraction of the public page blocks.');
+    let body = '';
+    if (nt.error) body += errNote(nt.error);
+    if ((nt.blocks || []).length) {
+      body += chipRow(['<span class="mini-chip"><b>' + nt.blocks.length + '</b> blocks extracted</span>']);
+      body += '<div class="article-box">' + escapeHtml(nt.markdown || nt.blocks.map(b => b.text).join('\n')) + '</div>';
+    }
+    card.insertAdjacentHTML('beforeend', body);
+    if ((nt.blocks || []).length) {
+      const row = document.createElement('div'); row.className = 'dl-row';
+      row.append(
+        dlBtn('Notion Markdown', () => dlText(project.domain + '-notion.md', nt.markdown || '', 'text/markdown')),
+        dlBtn('Notion JSON', () => dlText(project.domain + '-notion.json', JSON.stringify(nt, null, 2), 'application/json')),
+      );
+      card.appendChild(row);
+    }
+    wrap.appendChild(card);
+  }
+
+  /* ---- Generic: structured data + feed + OG ---- */
+  const gen = intel.generic || {};
+  if ((gen.jsonLd || []).length || gen.feed || (gen.og && (gen.og.title || gen.og.description))) {
+    const card = dataCard(icon(P.rss, 18) + 'Structured data &amp; feeds',
+      'JSON-LD schema, RSS/Atom feed and OpenGraph tags found on the cloned pages.');
+    let body = '';
+    if ((gen.jsonLd || []).length) {
+      body += chipRow(gen.jsonLd.map(o => {
+        const t = o && (o['@type'] || (Array.isArray(o['@graph']) ? '@graph' : 'object'));
+        return '<span class="mini-chip">JSON-LD · <b>' + escapeHtml(String(t)) + '</b></span>';
+      }));
+    }
+    if (gen.feed) {
+      body += '<h4 style="margin:18px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">' +
+        escapeHtml((gen.feed.type || 'feed').toUpperCase()) + ' feed' +
+        (gen.feed.title ? ' — ' + escapeHtml(gen.feed.title) : '') + '</h4>' +
+        tableHtml(['Item', 'Date'], (gen.feed.items || []).slice(0, 20).map(i =>
+          '<tr><td>' + (i.link ? '<a href="' + escapeHtml(i.link) + '" target="_blank" rel="noopener">' + escapeHtml(i.title || i.link) + '</a>' : escapeHtml(i.title || '')) +
+          '</td><td class="mono">' + escapeHtml((i.date || '').slice(0, 16)) + '</td></tr>'));
+    }
+    if (gen.og && (gen.og.title || gen.og.description || gen.og.image)) {
+      body += '<table class="meta-table" style="margin-top:14px">' +
+        [['OG title', gen.og.title], ['OG description', gen.og.description],
+         ['OG image', gen.og.image], ['OG type', gen.og.type], ['OG URL', gen.og.url]]
+          .filter(([, v]) => v)
+          .map(([k, v]) => '<tr><td>' + k + '</td><td>' + escapeHtml(v) + '</td></tr>').join('') + '</table>';
+    }
+    card.insertAdjacentHTML('beforeend', body);
+    const row = document.createElement('div'); row.className = 'dl-row';
+    row.append(dlBtn('Structured data JSON', () =>
+      dlText(project.domain + '-structured-data.json', JSON.stringify(gen, null, 2), 'application/json')));
+    card.appendChild(row);
+    wrap.appendChild(card);
+  }
+
+  /* ---- Content extractor ---- */
+  const content = intel.content || { pages: [], emails: [], phones: [] };
+  {
+    const card = dataCard(icon(P.file, 18) + 'Extracted content',
+      'Main article text, heading outline, images and links per cloned page — plus every ' +
+      'email address and phone number found in the pages.');
+    let body = chipRow([
+      '<span class="mini-chip"><b>' + (content.pages || []).length + '</b> pages analysed</span>',
+      '<span class="mini-chip"><b>' + (content.emails || []).length + '</b> emails</span>',
+      '<span class="mini-chip"><b>' + (content.phones || []).length + '</b> phone numbers</span>',
+    ]);
+    if ((content.emails || []).length || (content.phones || []).length) {
+      body += '<div class="chip-row">' +
+        (content.emails || []).map(e => '<span class="mini-chip">' + escapeHtml(e) + '</span>').join('') +
+        (content.phones || []).map(e => '<span class="mini-chip">' + escapeHtml(e) + '</span>').join('') + '</div>';
+    }
+    card.insertAdjacentHTML('beforeend', body);
+    const selRow = document.createElement('div');
+    selRow.className = 'dl-row';
+    const sel = document.createElement('select');
+    sel.className = 'dl-btn';
+    sel.style.appearance = 'auto';
+    sel.setAttribute('aria-label', 'Content page');
+    (content.pages || []).forEach((p, i) => {
+      const o = document.createElement('option');
+      o.value = i;
+      o.textContent = (p.title || p.path) + ' — ' + p.path;
+      sel.appendChild(o);
+    });
+    selRow.appendChild(sel);
+    card.appendChild(selRow);
+    const detail = document.createElement('div');
+    card.appendChild(detail);
+    const renderPage = () => {
+      const p = (content.pages || [])[Number(sel.value) || 0];
+      if (!p) { detail.innerHTML = '<p class="sub">No page content extracted.</p>'; return; }
+      let d = chipRow([
+        '<span class="mini-chip"><b>' + (p.wordCount || 0) + '</b> words</span>',
+        '<span class="mini-chip"><b>' + (p.images || []).length + '</b> images</span>',
+        '<span class="mini-chip"><b>' + ((p.links && p.links.internal) || []).length + '</b> internal links</span>',
+        '<span class="mini-chip"><b>' + ((p.links && p.links.external) || []).length + '</b> external links</span>',
+      ]);
+      if ((p.headings || []).length) {
+        d += '<div class="outline-list">' + p.headings.slice(0, 40).map(h =>
+          '<div style="margin-left:' + ((h.level - 1) * 16) + 'px"><b>H' + h.level + '</b> ' + escapeHtml(h.text) + '</div>').join('') + '</div>';
+      }
+      if (p.articleText) d += '<div class="article-box">' + escapeHtml(p.articleText) + '</div>';
+      detail.innerHTML = d;
+      if ((p.images || []).length) {
+        const grid = document.createElement('div');
+        grid.className = 'gallery-grid';
+        p.images.slice(0, 24).forEach(img => {
+          const b = document.createElement('button');
+          b.className = 'gallery-item';
+          b.title = 'Download image';
+          b.innerHTML = '<img src="' + escapeHtml(img.src) + '" alt="" loading="lazy" />' +
+            '<div class="g-meta">' + escapeHtml(img.alt || img.src.split('/').pop() || 'image') + '</div>';
+          b.addEventListener('click', async () => {
+            try {
+              const r = await fetch(img.src);
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              downloadBlob(await r.blob(), (img.src.split('/').pop() || 'image').split('?')[0]);
+              toast('Image downloaded', 'success');
+            } catch (e) { window.open(img.src, '_blank', 'noopener'); }
+          });
+          grid.appendChild(b);
+        });
+        detail.appendChild(grid);
+      }
+      const row = document.createElement('div'); row.className = 'dl-row';
+      row.append(
+        dlBtn('Article TXT', () => dlText(p.path.replace(/\W+/g, '-') + '.txt', p.articleText || '')),
+        dlBtn('Article Markdown', () => dlText(p.path.replace(/\W+/g, '-') + '.md',
+          '# ' + (p.title || p.path) + '\n\nSource: ' + (p.url || '') + '\n\n' + (p.articleText || ''), 'text/markdown')),
+        dlBtn('Links CSV', () => dlText(project.domain + '-links.csv',
+          toCsv([].concat(
+            ((p.links && p.links.internal) || []).map(l => ({ type: 'internal', href: l.href, text: l.text })),
+            ((p.links && p.links.external) || []).map(l => ({ type: 'external', href: l.href, text: l.text }))),
+            ['type', 'href', 'text']), 'text/csv')),
+      );
+      detail.appendChild(row);
+    };
+    sel.addEventListener('change', renderPage);
+    renderPage();
+    const row = document.createElement('div'); row.className = 'dl-row';
+    row.append(dlBtn('All content JSON', () =>
+      dlText(project.domain + '-content.json', JSON.stringify(content, null, 2), 'application/json')));
+    card.appendChild(row);
+    wrap.appendChild(card);
+  }
+
+  /* ---- Design tokens ---- */
+  const tokens = intel.tokens || {};
+  if ((tokens.colors || []).length || (tokens.fonts || []).length) {
+    const card = dataCard(icon(P.palette, 18) + 'Design tokens',
+      'Colours and fonts actually used in the cloned CSS, counted by frequency. Click a swatch to copy its hex.');
+    let body = '';
+    if ((tokens.colors || []).length) {
+      body += '<div class="swatch-grid">' + tokens.colors.map(c =>
+        '<button class="swatch-card" data-hex="' + escapeHtml(c.hex) + '" title="Copy ' + escapeHtml(c.hex) + '">' +
+        '<div class="sw" style="background:' + escapeHtml(c.hex) + '"></div>' +
+        '<div class="sw-meta"><b>' + escapeHtml(c.hex) + '</b><br><span>used ' + c.count + '×</span></div></button>').join('') + '</div>';
+    }
+    body += chipRow([].concat(
+      (tokens.fonts || []).map(f => '<span class="mini-chip">font · <b>' + escapeHtml(f.family) + '</b> ' + f.count + '×</span>'),
+      (tokens.radii || []).slice(0, 5).map(r => '<span class="mini-chip">radius · <b>' + escapeHtml(r.value) + '</b></span>'),
+    ));
+    if ((tokens.customProps || []).length) {
+      body += '<h4 style="margin:18px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">CSS custom properties</h4>' +
+        tableHtml(['Variable', 'Value'], tokens.customProps.slice(0, 30).map(v =>
+          '<tr><td class="mono">' + escapeHtml(v.name) + '</td><td class="mono">' + escapeHtml(v.value) + '</td></tr>'));
+    }
+    card.insertAdjacentHTML('beforeend', body);
+    card.querySelectorAll('.swatch-card').forEach(b => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.hex); toast('Copied ' + b.dataset.hex, 'success'); }
+      catch (e) { toast(b.dataset.hex, 'info'); }
+    }));
+    const row = document.createElement('div'); row.className = 'dl-row';
+    row.append(
+      dlBtn('Tokens CSS', () => {
+        const lines = [':root {'];
+        (tokens.colors || []).forEach((c, i) => lines.push('  --color-' + (i + 1) + ': ' + c.hex + '; /* used ' + c.count + 'x */'));
+        (tokens.fonts || []).forEach((f, i) => lines.push('  --font-' + (i + 1) + ': "' + f.family + '", sans-serif;'));
+        (tokens.customProps || []).forEach(v => lines.push('  ' + v.name + ': ' + v.value + ';'));
+        lines.push('}');
+        dlText(project.domain + '-tokens.css', lines.join('\n') + '\n', 'text/css');
+      }),
+      dlBtn('Tokens JSON', () => dlText(project.domain + '-tokens.json', JSON.stringify(tokens, null, 2), 'application/json')),
+    );
+    card.appendChild(row);
+    wrap.appendChild(card);
+  }
+}
+
+function renderAuditPane(){
+  const wrap = $('auditInner');
+  if (!project) { wrap.innerHTML = ''; return; }
+  const audit = project.intelligence && project.intelligence.audit;
+  let html = '<div class="pane-head"><h2>SEO &amp; performance <span class="grad">audit</span></h2>' +
+    '<p>Measured checks on the cloned pages — every number below comes from the real HTML, ' +
+    'file sizes and download results. The score is a transparent weighted sum of the checklist, ' +
+    'not an invented Lighthouse number.</p></div>';
+  if (!audit) {
+    html += '<section class="data-card"><h3>' + icon(P.gauge, 18) + 'No audit data</h3>' +
+      '<p class="sub">This project came from a demo or an import. Clone the site by URL to run the audit.</p></section>';
+    wrap.innerHTML = html;
+    return;
+  }
+  const pct = audit.scorePct != null ? audit.scorePct
+    : (audit.maxScore ? Math.round(audit.score / audit.maxScore * 100) : 0);
+  const sum = audit.summary || {};
+  const R = 54, C = 2 * Math.PI * R;
+  html += '<section class="data-card"><div class="audit-hero">' +
+    '<div class="score-ring"><svg width="128" height="128" viewBox="0 0 128 128">' +
+    '<circle cx="64" cy="64" r="' + R + '" fill="none" stroke="var(--inset)" stroke-width="11"/>' +
+    '<circle cx="64" cy="64" r="' + R + '" fill="none" stroke="url(#scoreGrad)" stroke-width="11" ' +
+    'stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/>' +
+    '<defs><linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#F4BE38"/><stop offset="1" stop-color="#71951E"/></linearGradient></defs></svg>' +
+    '<div class="score-num"><div><b>' + pct + '</b><br><span>/ 100 SCORE</span></div></div></div>' +
+    '<div style="flex:1;min-width:240px"><h3 style="font-size:17px;font-weight:850">' +
+    escapeHtml(project.title || project.domain) + '</h3>' +
+    '<p class="sub" style="margin:6px 0 12px">' + (sum.pass || 0) + ' passed · ' + (sum.warn || 0) +
+    ' warnings · ' + (sum.fail || 0) + ' failed — weighted score ' + audit.score + ' of ' + audit.maxScore + '.</p>' +
+    chipRow([
+      '<span class="mini-chip">page weight <b>' + fmtBytes(sum.pageWeight || 0) + '</b></span>',
+      '<span class="mini-chip"><b>' + (sum.requests || 0) + '</b> requests</span>',
+      '<span class="mini-chip"><b>' + (sum.brokenCount || 0) + '</b> broken</span>',
+    ]) + '</div></div></section>';
+
+  html += '<section class="data-card"><h3>' + icon(P.shield, 18) + 'Checklist</h3>' +
+    (audit.checks || []).map(c =>
+      '<div class="check-row"><span class="check-ic ' + c.status + '">' +
+      icon(c.status === 'pass' ? P.check : c.status === 'warn' ? P.alert : P.x, 15) + '</span>' +
+      '<div><div class="c-label">' + escapeHtml(c.label) + '</div>' +
+      '<div class="c-evidence">' + escapeHtml(c.evidence || '') + '</div></div>' +
+      '<span class="c-weight">' + c.status.toUpperCase() + ' · w' + c.weight + '</span></div>').join('') +
+    '</section>';
+
+  if ((sum.largestAssets || []).length) {
+    html += '<section class="data-card"><h3>' + icon(P.archive, 18) + 'Largest assets</h3>' +
+      tableHtml(['File', 'Size'], sum.largestAssets.map(a =>
+        '<tr><td class="mono">' + escapeHtml(a.path) + '</td><td class="mono">' + fmtBytes(a.size) + '</td></tr>')) +
+      '</section>';
+  }
+  wrap.innerHTML = html;
+  const row = document.createElement('div'); row.className = 'dl-row';
+  row.append(dlBtn('Audit JSON', () =>
+    dlText(project.domain + '-audit.json', JSON.stringify(audit, null, 2), 'application/json')));
+  wrap.appendChild(row);
+}
+
+/* ---- Compare / monitor ---- */
+function renderCompareBanner(){
+  const banner = $('compareBanner');
+  const cmp = project && project.compare;
+  if (!cmp) { banner.className = 'compare-banner'; banner.innerHTML = ''; return; }
+  const total = cmp.added.length + cmp.removed.length + cmp.changed.length;
+  banner.className = 'compare-banner open';
+  banner.innerHTML = icon(P.gitCompare, 17) +
+    '<span><b>Compared with previous clone</b> (' + escapeHtml(fmtDate(cmp.previousSavedAt)) + '): ' +
+    (total === 0 ? 'no file changes'
+      : '<span class="diff-add">+' + cmp.added.length + ' added</span> · ' +
+        '<span class="diff-chg">~' + cmp.changed.length + ' changed</span> · ' +
+        '<span class="diff-del">−' + cmp.removed.length + ' removed</span>') +
+    ' · size ' + (cmp.sizeDelta >= 0 ? '+' : '−') + fmtBytes(Math.abs(cmp.sizeDelta)) +
+    ' · pages ' + (cmp.pageDelta >= 0 ? '+' : '') + cmp.pageDelta + '</span>' +
+    '<span class="cb-actions"><button class="dl-btn" id="compareDetailsBtn">Details</button>' +
+    '<button class="dl-btn" id="compareDismissBtn">Dismiss</button></span>';
+  $('compareDismissBtn').addEventListener('click', () => {
+    banner.className = 'compare-banner'; banner.innerHTML = '';
+  });
+  $('compareDetailsBtn').addEventListener('click', () => {
+    renderReport();
+  });
+}
+function compareReportHtml(){
+  const cmp = project && project.compare;
+  if (!cmp) return '';
+  const list = (title, arr, cls) => arr.length
+    ? '<h4 style="margin:14px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase" class="' + cls + '">' +
+      title + ' (' + arr.length + ')</h4>' +
+      arr.slice(0, 40).map(p => '<div class="mono" style="font-family:var(--mono);font-size:12px;padding:2px 0">' +
+        escapeHtml(p) + '</div>').join('') +
+      (arr.length > 40 ? '<div class="sub">…and ' + (arr.length - 40) + ' more</div>' : '')
+    : '';
+  return '<div class="report-sec"><h4>Changes since previous clone (' +
+    escapeHtml(fmtDate(cmp.previousSavedAt)) + ')</h4>' +
+    '<p class="sub">Size ' + (cmp.sizeDelta >= 0 ? '+' : '−') + fmtBytes(Math.abs(cmp.sizeDelta)) +
+    ' · pages ' + (cmp.pageDelta >= 0 ? '+' : '') + cmp.pageDelta +
+    ' · assets ' + (cmp.assetDelta >= 0 ? '+' : '') + cmp.assetDelta + '</p>' +
+    (cmp.added.length + cmp.removed.length + cmp.changed.length === 0
+      ? '<p class="ok-note">' + icon(P.checkCircle, 17) + 'Identical to the previous clone — nothing changed.</p>'
+      : list('Added', cmp.added, 'diff-add') + list('Changed', cmp.changed, 'diff-chg') +
+        list('Removed', cmp.removed, 'diff-del')) +
+    '</div>';
+}
+
+/* ---- Deploy-ready export ---- */
+function exportDeployPackage(){
+  if (!project) return;
+  const name = (project.projectName || 'site').replace(/[^A-Za-z0-9._-]+/g, '-');
+  const extra = [
+    { path: 'netlify.toml', kind: 'other', encoding: 'utf8',
+      content: '# Netlify — static site, no build step\n[build]\n  publish = "."\n\n' +
+        '# SPA-style fallback: unknown paths serve index.html.\n' +
+        '# Remove this block if your site is multi-page and you prefer real 404s.\n' +
+        '[[redirects]]\n  from = "/*"\n  to = "/index.html"\n  status = 200\n' },
+    { path: 'vercel.json', kind: 'other', encoding: 'utf8',
+      content: JSON.stringify({ $schema: 'https://openapi.vercel.sh/vercel.json',
+        cleanUrls: true,
+        rewrites: [{ source: '/(.*)', destination: '/index.html' }] }, null, 2) + '\n' },
+    { path: '_redirects', kind: 'other', encoding: 'utf8',
+      content: '# Netlify/Cloudflare Pages SPA fallback.\n' +
+        '# Remove this file if your site is multi-page and you prefer real 404s.\n/* /index.html 200\n' },
+    { path: 'DEPLOY.md', kind: 'other', encoding: 'utf8',
+      content: '# Deploy "' + (project.title || name) + '"\n\n' +
+        'Cloned with SiteCloner from ' + (project.domain || name) + '. This is a static site — ' +
+        'no build step, no server code.\n\n' +
+        '## Option 1 — Netlify Drop (fastest)\n\n' +
+        '1. Unzip this package.\n2. Go to https://app.netlify.com/drop\n' +
+        '3. Drag the unzipped folder onto the page. Done — you get a live URL.\n\n' +
+        '## Option 2 — Vercel\n\n' +
+        '1. Push the unzipped folder to a GitHub repository (or use `npx vercel` inside it).\n' +
+        '2. In Vercel: Add New Project → import the repo.\n' +
+        '3. Framework preset: Other. No build command. Output directory: `.` (root).\n4. Deploy.\n\n' +
+        '## Option 3 — GitHub Pages\n\n' +
+        '1. Push the unzipped files to a GitHub repository.\n' +
+        '2. Repo Settings → Pages → Source: Deploy from a branch → `main` / root.\n' +
+        '3. Your site appears at https://<user>.github.io/<repo>/\n\n' +
+        '## Notes\n\n' +
+        '- `netlify.toml`, `vercel.json` and `_redirects` include an SPA fallback ' +
+        '(unknown paths serve index.html). Delete those rules if this is a multi-page ' +
+        'site and you prefer real 404 pages.\n' +
+        '- Forms, login, search and checkout from the original site need a backend ' +
+        'and will not work from static files alone.\n' +
+        '- Only publish this copy if you own the site or have permission to copy it.\n' },
+  ];
+  const existing = new Set(project.files.map(f => f.path));
+  const files = project.files.concat(extra.filter(f => !existing.has(f.path)));
+  downloadBlob(new Blob([buildZipBytes(files)], { type: 'application/zip' }), name + '-deploy.zip');
+  toast('Deploy package downloaded — see DEPLOY.md inside', 'success');
+}
+
+
+/* ================= V3 animation pack ================= */
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let revealObserver = null;
+function observeReveals(root){
+  if (REDUCED_MOTION || !('IntersectionObserver' in window)) return;
+  document.body.classList.add('js-anim');
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver(entries => {
+      for (const en of entries) {
+        if (en.isIntersecting) {
+          en.target.classList.add('revealed');
+          revealObserver.unobserve(en.target);
+        }
+      }
+    }, { root: $('landing'), threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  }
+  (root || document).querySelectorAll('.bento-card,.sample-card,.recent-card,.section-head')
+    .forEach((el, i) => {
+      if (el.classList.contains('reveal')) return;
+      el.classList.add('reveal');
+      el.style.setProperty('--reveal-delay', ((i % 4) * 0.07) + 's');
+      revealObserver.observe(el);
+    });
+}
+function splitHeadline(){
+  const h1 = document.querySelector('h1.display');
+  if (!h1 || REDUCED_MOTION) return;
+  let idx = 0;
+  const walk = node => {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const span = document.createElement('span');
+          span.className = 'w';
+          span.style.animationDelay = (idx++ * 0.07) + 's';
+          span.textContent = part;
+          frag.appendChild(span);
+        });
+        node.replaceChild(frag, child);
+      } else if (child.nodeType === 1 && child.tagName !== 'BR') walk(child);
+    });
+  };
+  walk(h1);
+  h1.classList.remove('rise', 'rise-1');
+}
+function initFireflies(){
+  const canvas = $('fireflyCanvas');
+  if (!canvas || REDUCED_MOTION) return;
+  const ctx = canvas.getContext('2d');
+  const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  let W = 0, H = 0, parts = [], raf = null;
+  const mouse = { x: -9999, y: -9999 };
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const density = W < 700 ? 26000 : 17000;
+    const count = Math.max(22, Math.min(95, Math.round(W * H / density)));
+    parts = Array.from({ length: count }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .16, vy: (Math.random() - .5) * .13,
+      r: .8 + Math.random() * 1.7, phase: Math.random() * Math.PI * 2,
+      speed: .5 + Math.random() * 1.1,
+    }));
+  }
+  function frame(t){
+    raf = requestAnimationFrame(frame);
+    const landingVisible = $('landing').style.display !== 'none' &&
+      !$('workspace').classList.contains('open');
+    if (document.hidden || !landingVisible) return;
+    const light = currentTheme() === 'light';
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      const dx = p.x - mouse.x, dy = p.y - mouse.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 14400 && d2 > 0.01) {           // gentle cursor repulsion, eased
+        const d = Math.sqrt(d2), f = (120 - d) / 120 * 0.045;
+        p.vx += dx / d * f; p.vy += dy / d * f;
+      }
+      p.vx *= 0.985; p.vy *= 0.985;              // lerp back to drift
+      p.x += p.vx + Math.sin(t * 0.0004 * p.speed + p.phase) * .12;
+      p.y += p.vy + Math.cos(t * 0.00033 * p.speed + p.phase) * .10;
+      if (p.x < -6) p.x = W + 6; if (p.x > W + 6) p.x = -6;
+      if (p.y < -6) p.y = H + 6; if (p.y > H + 6) p.y = -6;
+      const tw = .35 + .65 * (0.5 + 0.5 * Math.sin(t * 0.0016 * p.speed + p.phase));
+      const alpha = (light ? .34 : .8) * tw;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = light
+        ? 'rgba(176,141,26,' + alpha + ')'
+        : 'rgba(237,218,94,' + alpha + ')';
+      ctx.shadowBlur = light ? 0 : 7;
+      ctx.shadowColor = 'rgba(244,190,56,.85)';
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  window.addEventListener('pointerleave', () => { mouse.x = -9999; mouse.y = -9999; });
+  resize();
+  raf = requestAnimationFrame(frame);
+}
+function initSpotlightAndStars(){
+  if (REDUCED_MOTION) return;
+  const bg = $('bg');
+  let ticking = false;
+  window.addEventListener('pointermove', e => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const landingVisible = !$('workspace').classList.contains('open');
+      document.body.classList.toggle('spotlight-on', landingVisible);
+      bg.style.setProperty('--mx', e.clientX + 'px');
+      bg.style.setProperty('--my', e.clientY + 'px');
+    });
+  }, { passive: true });
+  const star = document.querySelector('.shooting-star');
+  const shoot = () => {
+    if (!document.hidden && !$('workspace').classList.contains('open') &&
+        currentTheme() === 'dark') {
+      star.style.left = (55 + Math.random() * 40) + 'vw';
+      star.style.top = (4 + Math.random() * 22) + 'vh';
+      star.classList.remove('go');
+      void star.offsetWidth;
+      star.classList.add('go');
+    }
+    setTimeout(shoot, 8000 + Math.random() * 9000);
+  };
+  setTimeout(shoot, 3500 + Math.random() * 4000);
+}
+function initCardSpotlight(){
+  if (REDUCED_MOTION) return;
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest && e.target.closest('.bento-card,.sample-card,.recent-card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--cx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--cy', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+}
+function initMagneticClone(){
+  const btn = $('cloneBtn');
+  if (!btn || REDUCED_MOTION) return;
+  btn.addEventListener('pointermove', e => {
+    const r = btn.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width / 2) / r.width;
+    const y = (e.clientY - r.top - r.height / 2) / r.height;
+    btn.style.transform = 'translate(' + (x * 5).toFixed(1) + 'px,' + (y * 4).toFixed(1) + 'px)';
+  });
+  btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+  btn.addEventListener('click', e => {
+    const r = btn.getBoundingClientRect();
+    const rip = document.createElement('span');
+    rip.className = 'ripple';
+    const size = Math.max(r.width, r.height) * 2.2;
+    rip.style.width = rip.style.height = size + 'px';
+    rip.style.left = (e.clientX - r.left) + 'px';
+    rip.style.top = (e.clientY - r.top) + 'px';
+    btn.appendChild(rip);
+    setTimeout(() => rip.remove(), 700);
+  });
+}
+function toggleThemeAnimated(x, y){
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  const btn = $('themeBtn');
+  btn.classList.add('spin');
+  setTimeout(() => btn.classList.remove('spin'), 600);
+  if (REDUCED_MOTION || !document.startViewTransition) { setTheme(next); return; }
+  const root = document.documentElement;
+  root.style.setProperty('--vt-x', (x != null ? x : window.innerWidth - 90) + 'px');
+  root.style.setProperty('--vt-y', (y != null ? y : 30) + 'px');
+  root.style.setProperty('--vt-r', Math.hypot(window.innerWidth, window.innerHeight) + 'px');
+  document.startViewTransition(() => setTheme(next));
+}
+function initAnimations(){
+  splitHeadline();
+  initFireflies();
+  initSpotlightAndStars();
+  initCardSpotlight();
+  initMagneticClone();
+  observeReveals(document);
+  new MutationObserver(() => observeReveals(document))
+    .observe($('recentWrap'), { childList: true, subtree: false });
+}
+
 /* ---------- wiring ---------- */
 function wireUi(){
-  $('themeBtn').addEventListener('click', () =>
-    setTheme(currentTheme() === 'dark' ? 'light' : 'dark'));
+  $('themeBtn').addEventListener('click', (e) => toggleThemeAnimated(e.clientX, e.clientY));
   $('themeDarkCard').addEventListener('click', () => setTheme('dark'));
   $('themeLightCard').addEventListener('click', () => setTheme('light'));
   $('drawerBtn').addEventListener('click', openDrawer);
@@ -3295,10 +4217,12 @@ function wireUi(){
     if ($('exportMenu').classList.contains('open')) hideMenus();
     else showExportMenu(r.right - 250, r.bottom + 8);
   });
-  $('wsSettingsBtn').innerHTML = icon(P.settings);
+  $('wsSettingsBtn').innerHTML = icon(P.menu);
   document.querySelector('[data-view="preview"]').innerHTML = icon(P.eye, 15) + '<span class="seg-label">Preview</span>';
   document.querySelector('[data-view="code"]').innerHTML = icon(P.code, 15) + '<span class="seg-label">Code</span>';
   document.querySelector('[data-view="split"]').innerHTML = icon(P.panel, 15) + '<span class="seg-label">Split</span>';
+  document.querySelector('[data-view="data"]').innerHTML = icon(P.database, 15) + '<span class="seg-label">Data</span>';
+  document.querySelector('[data-view="audit"]').innerHTML = icon(P.gauge, 15) + '<span class="seg-label">Audit</span>';
   document.querySelector('[data-device="desktop"]').innerHTML = icon(P.monitor, 14) + 'Desktop';
   document.querySelector('[data-device="tablet"]').innerHTML = icon(P.tablet, 14) + 'Tablet';
   document.querySelector('[data-device="mobile"]').innerHTML = icon(P.phone, 14) + 'Mobile';
@@ -3336,6 +4260,7 @@ function wireUi(){
   setTheme(savedTheme === 'light' ? 'light' : 'dark', true);
   applyEditorPrefs();
   renderRecents();
+  initAnimations();
   // Deep links: #demo=studio|saas · #report · #theme=light · #drawer · #palette ·
   // #shortcuts · #progress-demo · #view=code|preview|split · #console
   const hash = new URLSearchParams(location.hash.replace(/^#/, ''));

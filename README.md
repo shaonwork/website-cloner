@@ -1,4 +1,4 @@
-# SiteCloner V2 — Website Cloner, Live Preview & Code Export
+# SiteCloner V3 — Website Cloner, Backend Data, Audit & Code Export
 
 Paste a public website URL and get the whole site back as an editable project:
 every linked page, stylesheet, script, image and font is downloaded, all paths
@@ -9,7 +9,49 @@ Zero npm dependencies — plain Node.js built-ins only. The same crawler core
 (`lib/cloner.js`) powers both the Vercel serverless function and the local
 server, so behaviour is identical everywhere.
 
-## What's in V2
+## What's in V3
+
+- **Backend Intelligence (Data tab)** — during every clone the tool checks
+  what the site publishes about itself:
+  - **WordPress**: public REST API (`/wp-json/`) — site info, posts, pages,
+    categories, media count, theme/plugin hints from asset paths.
+    Download as JSON / CSV / Markdown.
+  - **Shopify**: public catalog (`/products.json`, `/collections.json`) —
+    products with price ranges and variants. JSON / CSV download.
+  - **Notion** public pages: best-effort block extraction to Markdown/JSON
+    (honest error shown when Notion blocks extraction).
+  - **Generic**: JSON-LD structured data, RSS/Atom feed items, OpenGraph.
+  - Server-side backend code itself can never be extracted — only data the
+    site publicly serves. Sites with the REST API disabled simply report
+    that honestly in the Data tab.
+- **Content Extractor** — per page: main article text, heading outline,
+  image gallery (click to download), internal/external links, and every
+  email address / phone number found. TXT / Markdown / CSV downloads.
+- **Design Tokens** — colour palette counted from the real CSS (click to
+  copy hex), fonts, CSS custom properties, radii/shadows. Export as a
+  CSS-variables file or JSON.
+- **SEO & Performance Audit (Audit tab)** — measured checklist (title/meta
+  lengths, h1, heading order, alt coverage, canonical, OG, lang, viewport,
+  favicon, HTTPS, page weight, request count, broken assets,
+  render-blocking resources) with a transparent weighted score and the
+  evidence for every check. No invented Lighthouse numbers.
+- **Compare / Monitor** — re-cloning a domain already in Recent Clones
+  shows a diff banner (files added/changed/removed by content hash, size
+  and page deltas), details in the Clone Report, plus a **Re-clone**
+  button on every recent card.
+- **Animation pack** — animated aurora curtains, a firefly particle canvas
+  with gentle cursor repulsion, cursor spotlight dot-grid, occasional
+  shooting star, word-by-word headline reveal, scroll-reveal cards with
+  spotlight border-glow, magnetic Clone button with ripple, animated
+  bento motifs, and a circular-reveal theme transition (View Transitions
+  API with fallback). All pure CSS/canvas in the gold/olive palette, zero
+  libraries; `prefers-reduced-motion` disables non-essential motion and
+  the workspace interior stays calm.
+- **Deploy-ready export** — "Deploy package (ZIP)" adds `netlify.toml`,
+  `vercel.json`, `_redirects` and a step-by-step `DEPLOY.md` (Netlify
+  Drop, Vercel import, GitHub Pages).
+
+## What's in V2 (still included)
 
 - **Premium UI** in a gold/olive design system (dark "Galaxy Grove" + light
   "Snowfall"), command palette (Ctrl/Cmd+K), keyboard shortcuts (`?`).
@@ -124,6 +166,10 @@ public/index.html   the whole frontend (UI, preview, editor, ZIP writer)
 api/clone.js        Vercel serverless function: POST /api/clone
 lib/cloner.js       shared crawler core (BFS crawl, asset download,
                     path rewriting, SSRF protection)
+lib/intelligence.js backend data (WordPress/Shopify/Notion/generic),
+                    content extraction, design tokens, audit
+tests/              node tests/intelligence.test.js +
+                    node tests/v3-integration.js
 server.js           local / VPS server (static files + same /api/clone)
 vercel.json         function duration config
 ```
